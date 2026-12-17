@@ -258,8 +258,21 @@ function installApp(){if(deferredInstall){deferredInstall.prompt();deferredInsta
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').textContent='📲 Install Web App'});
 function setupManifest(){const manifest={name:'PDF Mitra',short_name:'PDF Mitra',start_url:location.href,display:'standalone',background_color:'#0b0d11',theme_color:'#0b0d11',description:'PDF, photo and document tools'};const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});$('appManifest').href=URL.createObjectURL(blob)}
 setupManifest();
-// A Blob URL service worker is attempted for completeness. Browsers generally reject Blob service-worker
-// scripts: production offline/PWA support requires a same-origin /service-worker.js served over HTTPS.
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js', {
+      scope: './'
+    })
+    .then((registration) => {
+      console.log('PDF Mitra Service Worker registered:', registration.scope);
+    })
+    .catch((error) => {
+      console.error('Service Worker registration failed:', error);
+    });
+  });
+
+}
 if('serviceWorker' in navigator && location.protocol==='https:'){try{const sw=new Blob(["self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>self.clients.claim());"],{type:'text/javascript'});navigator.serviceWorker.register(URL.createObjectURL(sw)).catch(()=>{});}catch(e){}}
 renderTools();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeToolModal()});
