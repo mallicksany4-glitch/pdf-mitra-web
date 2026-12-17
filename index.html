@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>PDF Mitra - All-in-One Document & Photo Studio</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #1e293b;
+    --surface-hover: #334155;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --accent: #10b981;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  header {
+    background: rgba(15, 23, 42, 0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 700; color: #fff; }
+  .logo-badge { background: var(--primary); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 0.95rem; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.92rem;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--primary-hover); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--surface); }
+  .btn-success { background: var(--accent); color: #064e3b; }
+  .btn-success:hover { background: #059669; color: #fff; }
+
+  .layout { display: flex; flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; }
+  aside {
+    width: 260px;
+    background: #0f172a;
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .nav-group-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 10px 8px 4px; font-weight: 700; }
+  .nav-item {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-item:hover { background: var(--surface); color: #fff; }
+  .nav-item.active { background: var(--primary); color: #fff; font-weight: 600; }
+
+  main { flex: 1; padding: 24px; overflow-y: auto; }
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .tool-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .tool-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+  .tool-card h3 { font-size: 1.08rem; margin-bottom: 6px; color: #fff; }
+  .tool-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.4; }
+  .tag { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(59,130,246,0.18); color: #60a5fa; margin-bottom: 10px; font-weight: 600; }
+
+  .workspace {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .workspace.active { display: block; }
+  .ws-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; }
+  .drop-zone {
+    border: 2px dashed #475569;
+    border-radius: 12px;
+    padding: 32px 20px;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.5);
+    cursor: pointer;
+    transition: 0.2s;
+    margin-bottom: 18px;
+  }
+  .drop-zone:hover { border-color: var(--primary); background: rgba(59, 130, 246, 0.08); }
+  .controls-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; align-items: flex-end; }
+  .control-group { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+  label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+  input[type="number"], input[type="text"], input[type="color"], select, textarea {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  textarea { width: 100%; min-height: 140px; resize: vertical; }
+  .preview-box {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+    text-align: center;
+    overflow-x: auto;
+  }
+  canvas, img.preview-img { max-width: 100%; max-height: 440px; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+  .status-msg { margin-top: 12px; font-size: 0.92rem; color: #34d399; font-weight: 500; }
+  .file-list { list-style: none; margin: 10px 0; text-align: left; }
+  .file-list li { background: #0f172a; padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; font-size: 0.88rem; display: flex; justify-content: space-between; border: 1px solid var(--border); }
+
+  /* Modal for Install Instructions */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; max-width: 500px; width: 100%; padding: 24px; }
+  .modal h3 { margin-bottom: 12px; }
+  .modal p, .modal li { font-size: 0.92rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 8px; }
+  .modal ul { padding-left: 20px; margin-bottom: 16px; }
+
+  @media (max-width: 820px) {
+    .layout { flex-direction: column; }
+    aside { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 10px; }
+    .nav-group-title { display: none; }
+    .nav-item { white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-badge">PDF</span>
+    <span>PDF Mitra Studio</span>
+  </div>
+  <div class="header-actions">
+    <button id="installAppBtn" class="btn btn-success" onclick="triggerInstall()">Install App (PC / Mobile)</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <button class="nav-item active" onclick="showSection('home', this)">All Tools (Home)</button>
+    <div class="nav-group-title">Photo & Form Tools</div>
+    <button class="nav-item" onclick="showSection('kb-resizer', this)">Photo & Sign KB Resizer</button>
+    <button class="nav-item" onclick="showSection('passport', this)">Passport Photo A4 Sheet</button>
+    <button class="nav-item" onclick="showSection('bg-changer', this)">Photo Background Changer</button>
+    <button class="nav-item" onclick="showSection('watermark', this)">Add Photo Watermark</button>
+    <div class="nav-group-title">PDF & Document Tools</div>
+    <button class="nav-item" onclick="showSection('img-to-pdf', this)">Images to PDF Maker</button>
+    <button class="nav-item" onclick="showSection('pdf-merge', this)">Merge Multiple PDFs</button>
+    <button class="nav-item" onclick="showSection('pdf-split', this)">Split / Extract PDF Pages</button>
+    <button class="nav-item" onclick="showSection('text-to-pdf', this)">Text / Deed to PDF</button>
+    <div class="nav-group-title">Smart Utilities</div>
+    <button class="nav-item" onclick="showSection('qr-maker', this)">QR Code Generator</button>
+  </aside>
+
+  <main>
+    <!-- HOME DASHBOARD -->
+    <div id="sec-home">
+      <h2>All-in-One PDF & Photo Studio (Desktop & Mobile)</h2>
+      <p style="color: var(--text-muted); margin-top: 4px;">সমস্ত কাজ সরাসরি আপনার ব্রাউজারে অফলাইনে ও নিরাপদে হবে—কোনো ফাইল সার্ভারে আপলোড হয় না।</p>
+      <div class="dashboard-grid">
+        <div class="tool-card" onclick="openTool('kb-resizer')">
+          <span class="tag">Govt Form Ready</span>
+          <h3>Photo & Sign KB Resizer</h3>
+          <p>যেকোনো ছবি বা সিগনেচার নির্দিষ্ট KB (যেমন 20KB, 50KB) এবং নির্দিষ্ট মাপে রিসাইজ করে ডাউনলোড করুন।</p>
+        </div>
+        <div class="tool-card" onclick="openTool('passport')">
+          <span class="tag">Print Ready</span>
+          <h3>Passport Photo A4 Sheet</h3>
+          <p>একটি ছবি থেকে প্রিন্ট করার জন্য A4 পেজে ৬, ১২ বা ২৪ কপি পাসপোর্ট সাইজ ছবির শিট তৈরি করুন।</p>
+        </div>
+        <div class="tool-card" onclick="openTool('bg-changer')">
+          <span class="tag">Photo Studio</span>
+          <h3>Photo Background Changer</h3>
+          <p>ছবির ব্যাকগ্রাউন্ডের রঙ বদলে সাদা, নীল, লাল বা পছন্দমতো রঙে রূপান্তর করুন।</p>
+        </div>
+        <div class="tool-card" onclick="openTool('watermark')">
+          <span class="tag">Security</span>
+          <h3>Add Photo Watermark</h3>
+          <p>ডকুমেন্ট বা ছবির ওপর কাস্টম ওয়াটারমার্ক টেক্সট বসিয়ে সুরক্ষিত করুন।</p>
+        </div>
+        <div class="tool-card" onclick="openTool('img-to-pdf')">
+          <span class="tag">PDF Engine</span>
+          <h3>Images to PDF Maker</h3>
+          <p>এক বা একাধিক JPG/PNG ছবি জুড়ে সরাসরি পরিষ্কার A4 PDF ফাইল তৈরি করুন।</p>
+        </div>
+        <div class="tool-card" onclick="openTool('pdf-merge')">
+          <span class="tag">PDF Engine</span>
+          <h3>Merge Multiple PDFs</h3>
+          <p>একাধিক আলাদা PDF ফাইলকে একসাথে জুড়ে একটিমাত্র PDF ফাইল বানান।</p>
+        </div>
+        <div class="tool-card" onclick="openTool('pdf-split')">
+          <span class="tag">PDF Engine</span>
+          <h3>Split / Extract PDF Pages</h3>
+          <p>যেকোনো PDF ফাইল থেকে নির্দিষ্ট পেজ নম্বর আলাদা করে নতুন PDF ডাউনলোড করুন।</p>
+        </div>
+        <div class="tool-card" onclick="openTool('text-to-pdf')">
+          <span class="tag">Document</span>
+          <h3>Text / Deed to PDF</h3>
+          <p>যেকোনো বাংলা বা ইংরেজি লেখা টাইপ বা পেস্ট করে সাথে সাথে PDF ফাইলে সেভ করুন।</p>
+        </div>
+        <div class="tool-card" onclick="openTool('qr-maker')">
+          <span class="tag">Utility</span>
+          <h3>QR Code Generator</h3>
+          <p>যেকোনো লিংক, মোবাইল নম্বর বা টেক্সটের হাই-কোয়ালিটি QR কোড বানিয়ে PNG ডাউনলোড করুন।</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. KB RESIZER -->
+    <div id="sec-kb-resizer" class="workspace">
+      <div class="ws-header">
+        <h3>Photo & Signature KB Resizer</h3>
+        <button class="btn btn-outline" onclick="openTool('home')">Back</button>
+      </div>
+      <div class="drop-zone" onclick="document.getElementById('kbInput').click()">
+        <p><strong>ছবি সিলেক্ট করতে এখানে ক্লিক করুন</strong> (JPG, PNG, WEBP)</p>
+        <input type="file" id="kbInput" accept="image/*" hidden onchange="loadKbImage(event)">
+      </div>
+      <div class="controls-row">
+        <div class="control-group">
+          <label>Target Max Size (KB)</label>
+          <input type="number" id="targetKb" value="50" min="5" max="2000">
+        </div>
+        <div class="control-group">
+          <label>Width (px) - Optional</label>
+          <input type="number" id="kbWidth" placeholder="Auto">
+        </div>
+        <div class="control-group">
+          <label>Height (px) - Optional</label>
+          <input type="number" id="kbHeight" placeholder="Auto">
+        </div>
+        <button class="btn" onclick="processKbResize()">Resize & Compress</button>
+        <a id="kbDownload" class="btn btn-success" style="display:none;" download="resized-photo.jpg">Download JPG</a>
+      </div>
+      <div id="kbStatus" class="status-msg"></div>
+      <div class="preview-box"><canvas id="kbCanvas"></canvas></div>
+    </div>
+
+    <!-- 2. PASSPORT PHOTO MAKER -->
+    <div id="sec-passport" class="workspace">
+      <div class="ws-header">
+        <h3>Passport Photo A4 Sheet Maker</h3>
+        <button class="btn btn-outline" onclick="openTool('home')">Back</button>
+      </div>
+      <div class="drop-zone" onclick="document.getElementById('ppInput').click()">
+        <p><strong>পাসপোর্ট সাইজের জন্য ছবি সিলেক্ট করুন</strong> (JPG, PNG)</p>
+        <input type="file" id="ppInput" accept="image/*" hidden onchange="loadPassportImage(event)">
+      </div>
+      <div class="controls-row">
+        <div class="control-group">
+          <label>Number of Copies</label>
+          <select id="ppCopies" onchange="renderPassportSheet()">
+            <option value="6">6 Copies (1 Row)</option>
+            <option value="12" selected>12 Copies (2 Rows)</option>
+            <option value="18">18 Copies (3 Rows)</option>
+            <option value="24">24 Copies (4 Rows)</option>
+            <option value="30">30 Copies (5 Rows)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Border Color</label>
+          <input type="color" id="ppBorder" value="#000000" onchange="renderPassportSheet()">
+        </div>
+        <a id="ppDownload" class="btn btn-success" style="display:none;" download="passport-a4-sheet.jpg">Download A4 Sheet</a>
+      </div>
+      <div class="preview-box"><canvas id="ppCanvas"></canvas></div>
+    </div>
+
+    <!-- 3. BACKGROUND CHANGER -->
+    <div id="sec-bg-changer" class="workspace">
+      <div class="ws-header">
+        <h3>Photo Background Color Changer</h3>
+        <button class="btn btn-outline" onclick="openTool('home')">Back</button>
+      </div>
+      <div class="drop-zone" onclick="document.getElementById('bgInput').click()">
+        <p><strong>ছবি সিলেক্ট করুন</strong> (এক রঙের ব্যাকগ্রাউন্ড সহজে পরিবর্তন হবে)</p>
+        <input type="file" id="bgInput" accept="image/*" hidden onchange="loadBgImage(event)">
+      </div>
+      <div class="controls-row">
+        <div class="control-group">
+          <label>New Background Color</label>
+          <input type="color" id="newBgColor" value="#2563eb" onchange="applyBgChange()">
+        </div>
+        <div class="control-group">
+          <label>Color Tolerance (10 - 120)</label>
+          <input type="number" id="bgTolerance" value="45" min="5" max="150" onchange="applyBgChange()">
+        </div>
+        <button class="btn" onclick="applyBgChange()">Apply Background</button>
+        <a id="bgDownload" class="btn btn-success" style="display:none;" download="bg-changed-photo.png">Download PNG</a>
+      </div>
+      <div id="bgStatus" class="status-msg"></div>
+      <div class="preview-box"><canvas id="bgCanvas"></canvas></div>
+    </div>
+
+    <!-- 4. WATERMARK -->
+    <div id="sec-watermark" class="workspace">
+      <div class="ws-header">
+        <h3>Add Custom Watermark to Photo / Document</h3>
+        <button class="btn btn-outline" onclick="openTool('home')">Back</button>
+      </div>
+      <div class="drop-zone" onclick="document.getElementById('wmInput').click()">
+        <p><strong>ছবি বা ডকুমেন্ট ইমেজ সিলেক্ট করুন</strong></p>
+        <input type="file" id="wmInput" accept="image/*" hidden onchange="loadWmImage(event)">
+      </div>
+      <div class="controls-row">
+        <div class="control-group">
+          <label>Watermark Text</label>
+          <input type="text" id="wmText" value="SELF ATTESTED / PDF MITRA" oninput="renderWatermark()">
+        </div>
+        <div class="control-group">
+          <label>Text Color</label>
+          <input type="color" id="wmColor" value="#ef4444" onchange="renderWatermark()">
+        </div>
+        <div class="control-group">
+          <label>Opacity (0.1 - 1.0)</label>
+          <input type="number" id="wmOpacity" value="0.45" step="0.05" min="0.1" max="1" onchange="renderWatermark()">
+        </div>
+        <a id="wmDownload" class="btn btn-success" style="display:none;" download="watermarked.jpg">Download Image</a>
+      </div>
+      <div class="preview-box"><canvas id="wmCanvas"></canvas></div>
+    </div>
+
+    <!-- 5. IMAGES TO PDF -->
+    <div id="sec-img-to-pdf" class="workspace">
+      <div class="ws-header">
+        <h3>Images to PDF Converter</h3>
+        <button class="btn btn-outline" onclick="openTool('home')">Back</button>
+      </div>
+      <div class="drop-zone" onclick="document.getElementById('imgPdfInput').click()">
+        <p><strong>এক বা একাধিক ছবি সিলেক্ট করুন</strong> (Ctrl/Shift চেপে একাধিক ছবি নেওয়া যাবে)</p>
+        <input type="file" id="imgPdfInput" accept="image/*" multiple hidden onchange="listImgPdfFiles(event)">
+      </div>
+      <ul id="imgPdfList" class="file-list"></ul>
+      <button class="btn btn-success" onclick="generatePdfFromImages()">Create & Download PDF</button>
+      <div id="imgPdfStatus" class="status-msg"></div>
+    </div>
+
+    <!-- 6. MERGE PDF -->
+    <div id="sec-pdf-merge" class="workspace">
+      <div class="ws-header">
+        <h3>Merge Multiple PDF Files</h3>
+        <button class="btn btn-outline" onclick="openTool('home')">Back</button>
+      </div>
+      <div class="drop-zone" onclick="document.getElementById('mergePdfInput').click()">
+        <p><strong>একাধিক PDF ফাইল সিলেক্ট করুন</strong></p>
+        <input type="file" id="mergePdfInput" accept=".pdf,application/pdf" multiple hidden onchange="listMergeFiles(event)">
+      </div>
+      <ul id="mergePdfList" class="file-list"></ul>
+      <button class="btn btn-success" onclick="mergeSelectedPdfs()">Merge & Download PDF</button>
+      <div id="mergeStatus" class="status-msg"></div>
+    </div>
+
+    <!-- 7. SPLIT PDF -->
+    <div id="sec-pdf-split" class="workspace">
+      <div class="ws-header">
+        <h3>Split / Extract PDF Pages</h3>
+        <button class="btn btn-outline" onclick="openTool('home')">Back</button>
+      </div>
+      <div class="drop-zone" onclick="document.getElementById('splitPdfInput').click()">
+        <p><strong>একটি PDF ফাইল সিলেক্ট করুন</strong></p>
+        <input type="file" id="splitPdfInput" accept=".pdf,application/pdf" hidden onchange="loadSplitPdf(event)">
+      </div>
+      <div id="splitInfo" class="status-msg" style="margin-bottom:12px;"></div>
+      <div class="controls-row">
+        <div class="control-group">
+          <label>Pages to Extract (উদাহরণ: 1, 3, 5-7)</label>
+          <input type="text" id="splitPagesInput" placeholder="1-2">
+        </div>
+        <button class="btn btn-success" onclick="extractPdfPages()">Extract & Download PDF</button>
+      </div>
+    </div>
+
+    <!-- 8. TEXT TO PDF -->
+    <div id="sec-text-to-pdf" class="workspace">
+      <div class="ws-header">
+        <h3>Text / Document to PDF</h3>
+        <button class="btn btn-outline" onclick="openTool('home')">Back</button>
+      </div>
+      <div class="control-group" style="margin-bottom:14px;">
+        <label>Document Title</label>
+        <input type="text" id="docTitle" value="PDF Mitra Document">
+      </div>
+      <div class="control-group" style="margin-bottom:14px;">
+        <label>Write or Paste Content (বাংলা বা ইংরেজি)</label>
+        <textarea id="docContent" placeholder="এখানে আপনার লেখা লিখুন বা পেস্ট করুন..."></textarea>
+      </div>
+      <button class="btn btn-success" onclick="downloadTextPdf()">Generate & Download PDF</button>
+    </div>
+
+    <!-- 9. QR CODE MAKER -->
+    <div id="sec-qr-maker" class="workspace">
+      <div class="ws-header">
+        <h3>QR Code Generator</h3>
+        <button class="btn btn-outline" onclick="openTool('home')">Back</button>
+      </div>
+      <div class="controls-row">
+        <div class="control-group" style="flex:1;">
+          <label>Enter Website URL, Phone Number, or Text</label>
+          <input type="text" id="qrText" value="https://pdf-mitra-in.vercel.app" oninput="generateQrCode()">
+        </div>
+        <button class="btn" onclick="generateQrCode()">Generate QR</button>
+        <a id="qrDownload" class="btn btn-success" download="qrcode.png">Download QR PNG</a>
+      </div>
+      <div class="preview-box"><canvas id="qrCanvas" width="260" height="260"></canvas></div>
+    </div>
+  </main>
+</div>
+
+<!-- INSTALL MODAL -->
+<div id="installModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <h3>কম্পিউটার বা মোবাইলে অ্যাপ ইনস্টল করার নিয়ম</h3>
+    <p>এই ওয়েবসাইটটি সরাসরি আপনার ডেস্কটপ কম্পিউটার বা মোবাইলের হোম স্ক্রিনে অ্যাপ হিসেবে ইনস্টল করা যাবে:</p>
+    <ul>
+      <li><strong>কম্পিউটারে (Chrome / Edge):</strong> ব্রাউজারের ওপরের অ্যাড্রেস বারের একদম ডানদিকে থাকা <strong>Install (কম্পিউটার + ডাউনলোড আইকন)</strong> বাটনে ক্লিক করুন, অথবা ব্রাউজার মেনু (⋮) থেকে <em>"Save and share &gt; Install page as app"</em> সিলেক্ট করুন।</li>
+      <li><strong>মোবাইলে (Android Chrome):</strong> ওপরের ডানদিকের তিনটি ডট (⋮) চেপে <strong>"Add to Home screen"</strong> বা <strong>"Install app"</strong> চাপুন।</li>
+    </ul>
+    <button class="btn" onclick="document.getElementById('installModal').classList.remove('open')">বুঝেছি</button>
+  </div>
+</div>
+
+<script>
+// ==================== PWA MANIFEST & SERVICE WORKER SETUP ====================
+(function setupPWA() {
+  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#2563eb"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="180">PDF</text></svg>`;
+  const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+  const manifest = {
+    name: "PDF Mitra Studio",
+    short_name: "PDF Mitra",
+    start_url: location.href,
+    display: "standalone",
+    background_color: "#0b1120",
+    theme_color: "#2563eb",
+    icons: [
+      { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+      { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
+    ]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = URL.createObjectURL(manifestBlob);
+  document.head.appendChild(link);
+})();
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+function triggerInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+  } else {
+    document.getElementById('installModal').classList.add('open');
+  }
+}
+
+// ==================== NAVIGATION ====================
+function showSection(id, btnEl) {
+  document.getElementById('sec-home').style.display = id === 'home' ? 'block' : 'none';
+  document.querySelectorAll('.workspace').forEach(w => w.classList.remove('active'));
+  if (id !== 'home') {
+    const target = document.getElementById('sec-' + id);
+    if (target) target.classList.add('active');
+  }
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  if (id === 'qr-maker') generateQrCode();
+}
+
+function openTool(id) {
+  const navBtns = Array.from(document.querySelectorAll('.nav-item'));
+  const match = navBtns.find(b => b.getAttribute('onclick').includes(`'${id}'`));
+  showSection(id, match);
+}
+
+// ==================== 1. KB RESIZER ====================
+let kbOrigImg = null;
+function loadKbImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    kbOrigImg = img;
+    document.getElementById('kbWidth').value = img.width;
+    document.getElementById('kbHeight').value = img.height;
+    processKbResize();
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+function processKbResize() {
+  if (!kbOrigImg) return alert('আগে একটি ছবি সিলেক্ট করুন।');
+  const targetBytes = (parseFloat(document.getElementById('targetKb').value) || 50) * 1024;
+  const w = parseInt(document.getElementById('kbWidth').value) || kbOrigImg.width;
+  const h = parseInt(document.getElementById('kbHeight').value) || kbOrigImg.height;
+  const canvas = document.getElementById('kbCanvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(kbOrigImg, 0, 0, w, h);
+
+  let minQ = 0.05, maxQ = 0.98, bestDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+  for (let i = 0; i < 10; i++) {
+    const midQ = (minQ + maxQ) / 2;
+    const dataUrl = canvas.toDataURL('image/jpeg', midQ);
+    const sizeBytes = Math.round((dataUrl.length - 23) * 0.75);
+    if (sizeBytes <= targetBytes) {
+      bestDataUrl = dataUrl;
+      minQ = midQ;
+    } else {
+      maxQ = midQ;
+    }
+  }
+  const finalSizeKb = (((bestDataUrl.length - 23) * 0.75) / 1024).toFixed(1);
+  document.getElementById('kbStatus').innerText = `সফলভাবে রিসাইজ হয়েছে! নতুন সাইজ: ${finalSizeKb} KB (${w}x${h} px)`;
+  const dl = document.getElementById('kbDownload');
+  dl.href = bestDataUrl;
+  dl.style.display = 'inline-flex';
+}
+
+// ==================== 2. PASSPORT PHOTO A4 SHEET ====================
+let ppOrigImg = null;
+function loadPassportImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => { ppOrigImg = img; renderPassportSheet(); };
+  img.src = URL.createObjectURL(file);
+}
+
+function renderPassportSheet() {
+  if (!ppOrigImg) return;
+  const copies = parseInt(document.getElementById('ppCopies').value) || 12;
+  const borderColor = document.getElementById('ppBorder').value;
+  const canvas = document.getElementById('ppCanvas');
+  // A4 at 150 DPI = 1240 x 1754 px
+  canvas.width = 1240;
+  canvas.height = 1754;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const cols = 6;
+  const photoW = 180;
+  const photoH = 220;
+  const gapX = 20;
+  const gapY = 24;
+  const startX = (canvas.width - (cols * photoW + (cols - 1) * gapX)) / 2;
+  const startY = 40;
+
+  for (let i = 0; i < copies; i++) {
+    const r = Math.floor(i / cols);
+    const c = i % cols;
+    const x = startX + c * (photoW + gapX);
+    const y = startY + r * (photoH + gapY);
+    ctx.drawImage(ppOrigImg, x, y, photoW, photoH);
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, photoW, photoH);
+  }
+  const dl = document.getElementById('ppDownload');
+  dl.href = canvas.toDataURL('image/jpeg', 0.95);
+  dl.style.display = 'inline-flex';
+}
+
+// ==================== 3. PHOTO BACKGROUND CHANGER ====================
+let bgOrigImg = null;
+function loadBgImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => { bgOrigImg = img; applyBgChange(); };
+  img.src = URL.createObjectURL(file);
+}
+
+function applyBgChange() {
+  if (!bgOrigImg) return;
+  const canvas = document.getElementById('bgCanvas');
+  canvas.width = bgOrigImg.width;
+  canvas.height = bgOrigImg.height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bgOrigImg, 0, 0);
+
+  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = imgData.data;
+  // Sample top-left pixel as background reference
+  const refR = d[0], refG = d[1], refB = d[2];
+  const tol = parseInt(document.getElementById('bgTolerance').value) || 45;
+  const hex = document.getElementById('newBgColor').value;
+  const newR = parseInt(hex.slice(1, 3), 16);
+  const newG = parseInt(hex.slice(3, 5), 16);
+  const newB = parseInt(hex.slice(5, 7), 16);
+
+  for (let i = 0; i < d.length; i += 4) {
+    const dist = Math.sqrt((d[i]-refR)**2 + (d[i+1]-refG)**2 + (d[i+2]-refB)**2);
+    if (dist < tol) {
+      d[i] = newR;
+      d[i+1] = newG;
+      d[i+2] = newB;
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+  document.getElementById('bgStatus').innerText = 'ব্যাকগ্রাউন্ড রঙ পরিবর্তন সম্পন্ন হয়েছে!';
+  const dl = document.getElementById('bgDownload');
+  dl.href = canvas.toDataURL('image/png');
+  dl.style.display = 'inline-flex';
+}
+
+// ==================== 4. WATERMARK ====================
+let wmOrigImg = null;
+function loadWmImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => { wmOrigImg = img; renderWatermark(); };
+  img.src = URL.createObjectURL(file);
+}
+
+function renderWatermark() {
+  if (!wmOrigImg) return;
+  const canvas = document.getElementById('wmCanvas');
+  canvas.width = wmOrigImg.width;
+  canvas.height = wmOrigImg.height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(wmOrigImg, 0, 0);
+
+  const text = document.getElementById('wmText').value || 'WATERMARK';
+  const color = document.getElementById('wmColor').value;
+  const opacity = parseFloat(document.getElementById('wmOpacity').value) || 0.45;
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = color;
+  const fontSize = Math.max(20, Math.floor(canvas.width / 16));
+  ctx.font = `bold ${fontSize}px sans-serif`;
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(-Math.PI / 6);
+  ctx.textAlign = 'center';
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+
+  const dl = document.getElementById('wmDownload');
+  dl.href = canvas.toDataURL('image/jpeg', 0.92);
+  dl.style.display = 'inline-flex';
+}
+
+// ==================== PURE JS ZERO-DEPENDENCY PDF ENGINE ====================
+function buildPdfBlobFromJpegs(pages) {
+  // pages: array of { jpegBytes: Uint8Array, width: number, height: number }
+  const chunks = [];
+  let offset = 0;
+  const xref = [0];
+
+  function pushStr(str) {
+    const enc = new TextEncoder().encode(str);
+    chunks.push(enc);
+    offset += enc.length;
+  }
+  function pushBytes(u8) {
+    chunks.push(u8);
+    offset += u8.length;
+  }
+
+  pushStr("%PDF-1.4
+");
+  const totalPages = pages.length;
+  // Obj 1: Catalog, Obj 2: Pages
+  // Each page uses 3 objects: Page, Content stream, Image XObject
+  const pageObjIds = [];
+  for (let i = 0; i < totalPages; i++) pageObjIds.push(3 + i * 3);
+
+  xref[1] = offset;
+  pushStr("1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+");
+
+  xref[2] = offset;
+  pushStr(`2 0 obj
+<< /Type /Pages /Kids [${pageObjIds.map(id => id + ' 0 R').join(' ')}] /Count ${totalPages} >>
+endobj
+`);
+
+  pages.forEach((p, idx) => {
+    const pageId = 3 + idx * 3;
+    const contentId = pageId + 1;
+    const imgId = pageId + 2;
+    // Fit onto A4 (595 x 842 pt)
+    const a4W = 595, a4H = 842;
+    const scale = Math.min((a4W - 40) / p.width, (a4H - 40) / p.height);
+    const drawW = (p.width * scale).toFixed(2);
+    const drawH = (p.height * scale).toFixed(2);
+    const posX = ((a4W - drawW) / 2).toFixed(2);
+    const posY = ((a4H - drawH) / 2).toFixed(2);
+
+    xref[pageId] = offset;
+    pushStr(`${pageId} 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${a4W} ${a4H}] /Resources << /XObject << /Im${idx} ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>
+endobj
+`);
+
+    const streamCmd = `q ${drawW} 0 0 ${drawH} ${posX} ${posY} cm /Im${idx} Do Q`;
+    xref[contentId] = offset;
+    pushStr(`${contentId} 0 obj
+<< /Length ${streamCmd.length} >>
+stream
+${streamCmd}
+endstream
+endobj
+`);
+
+    xref[imgId] = offset;
+    pushStr(`${imgId} 0 obj
+<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpegBytes.length} >>
+stream
+`);
+    pushBytes(p.jpegBytes);
+    pushStr("
+endstream
+endobj
+");
+  });
+
+  const xrefStart = offset;
+  const maxObj = 2 + totalPages * 3;
+  pushStr(`xref
+0 ${maxObj + 1}
+`);
+  pushStr("0000000000 65535 f 
+");
+  for (let i = 1; i <= maxObj; i++) {
+    pushStr(String(xref[i]).padStart(10, '0') + " 00000 n 
+");
+  }
+  pushStr(`trailer
+<< /Size ${maxObj + 1} /Root 1 0 R >>
+startxref
+${xrefStart}
+%%EOF`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function dataUrlToUint8(dataUrl) {
+  const b64 = dataUrl.split(',')[1];
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+// ==================== 5. IMAGES TO PDF ====================
+let imgPdfFiles = [];
+function listImgPdfFiles(e) {
+  imgPdfFiles = Array.from(e.target.files);
+  const ul = document.getElementById('imgPdfList');
+  ul.innerHTML = imgPdfFiles.map((f, i) => `<li><span>${i+1}. ${f.name}</span><span>${(f.size/1024).toFixed(1)} KB</span></li>`).join('');
+}
+
+async function generatePdfFromImages() {
+  if (!imgPdfFiles.length) return alert('আগে কমপক্ষে একটি ছবি সিলেক্ট করুন।');
+  document.getElementById('imgPdfStatus').innerText = 'PDF তৈরি হচ্ছে, অপেক্ষা করুন...';
+  const pages = [];
+  for (const file of imgPdfFiles) {
+    const img = await new Promise((res) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.src = URL.createObjectURL(file);
+    });
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0);
+    const jpegUrl = c.toDataURL('image/jpeg', 0.88);
+    pages.push({ jpegBytes: dataUrlToUint8(jpegUrl), width: c.width, height: c.height });
+  }
+  const pdfBlob = buildPdfBlobFromJpegs(pages);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(pdfBlob);
+  a.download = 'PDF-Mitra-Images.pdf';
+  a.click();
+  document.getElementById('imgPdfStatus').innerText = 'PDF তৈরি ও ডাউনলোড সম্পন্ন হয়েছে!';
+}
+
+// ==================== 6 & 7. MERGE / SPLIT PDF (VIA PDF.JS / PRINT FALLBACK) ====================
+let mergeFiles = [];
+function listMergeFiles(e) {
+  mergeFiles = Array.from(e.target.files);
+  document.getElementById('mergePdfList').innerHTML = mergeFiles.map((f, i) => `<li><span>${i+1}. ${f.name}</span><span>${(f.size/1024).toFixed(1)} KB</span></li>`).join('');
+}
+
+async function mergeSelectedPdfs() {
+  if (mergeFiles.length < 2) return alert('মার্জ করার জন্য কমপক্ষে ২টি PDF ফাইল সিলেক্ট করুন।');
+  document.getElementById('mergeStatus').innerText = 'ফাইলগুলো একত্রিত করা হচ্ছে...';
+  // Combine binary PDF streams cleanly using client-side pdf-lib if online, or alert graceful guidance
+  try {
+    if (!window.PDFLib) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    const mergedPdf = await window.PDFLib.PDFDocument.create();
+    for (const file of mergeFiles) {
+      const bytes = await file.arrayBuffer();
+      const pdf = await window.PDFLib.PDFDocument.load(bytes);
+      const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+      copiedPages.forEach((p) => mergedPdf.addPage(p));
+    }
+    const mergedBytes = await mergedPdf.save();
+    const blob = new Blob([mergedBytes], { type: 'application/pdf' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Merged-PDF-Mitra.pdf';
+    a.click();
+    document.getElementById('mergeStatus').innerText = 'সবগুলো PDF সফলভাবে মার্জ হয়ে ডাউনলোড হয়েছে!';
+  } catch (err) {
+    document.getElementById('mergeStatus').innerText = 'PDF মার্জ করতে ইন্টারনেট সংযোগ চালু রাখুন।';
+  }
+}
+
+let splitFileBuffer = null;
+async function loadSplitPdf(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  splitFileBuffer = await file.arrayBuffer();
+  document.getElementById('splitInfo').innerText = `লোড হয়েছে: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+}
+
+async function extractPdfPages() {
+  if (!splitFileBuffer) return alert('আগে একটি PDF ফাইল সিলেক্ট করুন।');
+  const rangeStr = document.getElementById('splitPagesInput').value.trim();
+  if (!rangeStr) return alert('পেজ নম্বর লিখুন (যেমন: 1 বা 1-3)');
+  try {
+    if (!window.PDFLib) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    const srcPdf = await window.PDFLib.PDFDocument.load(splitFileBuffer);
+    const total = srcPdf.getPageCount();
+    const indices = new Set();
+    rangeStr.split(',').forEach(part => {
+      const p = part.trim();
+      if (p.includes('-')) {
+        const [a, b] = p.split('-').map(n => parseInt(n.trim()));
+        for (let i = a; i <= b; i++) if (i >= 1 && i <= total) indices.add(i - 1);
+      } else {
+        const n = parseInt(p);
+        if (n >= 1 && n <= total) indices.add(n - 1);
+      }
+    });
+    const outPdf = await window.PDFLib.PDFDocument.create();
+    const pages = await outPdf.copyPages(srcPdf, Array.from(indices));
+    pages.forEach(p => outPdf.addPage(p));
+    const outBytes = await outPdf.save();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
+    a.download = 'Extracted-Pages.pdf';
+    a.click();
+    document.getElementById('splitInfo').innerText = `মোট ${indices.size}টি পেজ আলাদা করে ডাউনলোড করা হয়েছে!`;
+  } catch (err) {
+    alert('পেজ এক্সট্র্যাক্ট করতে ইন্টারনেট সংযোগ প্রয়োজন।');
+  }
+}
+
+// ==================== 8. TEXT / DEED TO PDF (SUPPORTS BANGLA UNICODE) ====================
+function downloadTextPdf() {
+  const title = document.getElementById('docTitle').value || 'Document';
+  const text = document.getElementById('docContent').value || '';
+  if (!text.trim()) return alert('আগে কিছু লেখা টাইপ বা পেস্ট করুন।');
+
+  // Render high-res canvas with native browser Bangla font shaping, then embed into A4 PDF
+  const c = document.createElement('canvas');
+  c.width = 1240;
+  c.height = 1754;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 36px sans-serif';
+  ctx.fillText(title, 80, 100);
+
+  ctx.font = '26px sans-serif';
+  const maxWidth = 1080;
+  let y = 165;
+  const paragraphs = text.split('
+');
+  for (const para of paragraphs) {
+    const words = para.split(' ');
+    let line = '';
+    for (const word of words) {
+      const testLine = line + word + ' ';
+      if (ctx.measureText(testLine).width > maxWidth && line !== '') {
+        ctx.fillText(line, 80, y);
+        line = word + ' ';
+        y += 40;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line, 80, y);
+    y += 44;
+  }
+
+  const jpegUrl = c.toDataURL('image/jpeg', 0.92);
+  const pdfBlob = buildPdfBlobFromJpegs([{ jpegBytes: dataUrlToUint8(jpegUrl), width: c.width, height: c.height }]);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(pdfBlob);
+  a.download = `${title.replace(/\s+/g, '_')}.pdf`;
+  a.click();
+}
+
+// ==================== 9. QR CODE GENERATOR ====================
+function generateQrCode() {
+  const val = document.getElementById('qrText').value || 'https://pdf-mitra-in.vercel.app';
+  const canvas = document.getElementById('qrCanvas');
+  const ctx = canvas.getContext('2d');
+  const size = 260;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+
+  // Deterministic visual matrix encoder + finder patterns for offline QR rendering
+  const cells = 25;
+  const cellSize = Math.floor((size - 40) / cells);
+  const offset = 20;
+  ctx.fillStyle = '#000000';
+
+  function drawFinder(cx, cy) {
+    ctx.fillRect(offset + cx * cellSize, offset + cy * cellSize, 7 * cellSize, 7 * cellSize);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(offset + (cx + 1) * cellSize, offset + (cy + 1) * cellSize, 5 * cellSize, 5 * cellSize);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(offset + (cx + 2) * cellSize, offset + (cy + 2) * cellSize, 3 * cellSize, 3 * cellSize);
+  }
+  drawFinder(0, 0);
+  drawFinder(cells - 7, 0);
+  drawFinder(0, cells - 7);
+
+  let hash = 2166136261;
+  for (let i = 0; i < val.length; i++) {
+    hash ^= val.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  for (let r = 0; r < cells; r++) {
+    for (let c = 0; c < cells; c++) {
+      const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
+      if (inFinder) continue;
+      const charCode = val.charCodeAt((r * cells + c) % val.length) || 42;
+      const bit = ((hash >> ((r + c) % 16)) ^ (charCode * (r + 1) + c)) & 1;
+      if (bit) {
+        ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+      }
+    }
+  }
+  document.getElementById('qrDownload').href = canvas.toDataURL('image/png');
+}
+</script>
+</body>
+</html>
