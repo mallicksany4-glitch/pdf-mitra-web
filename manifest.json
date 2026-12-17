@@ -1,0 +1,13 @@
+
+{
+  "name": "PDF Mitra",
+  "short_name": "PDF Mitra",
+  "description": "All-in-One PDF and Photo Editing Studio",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d14",
+  "theme_color": "#0b0d14"
+
+}
